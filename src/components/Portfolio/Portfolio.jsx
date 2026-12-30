@@ -1,42 +1,71 @@
-import React from "react";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import MediaImage from "../MediaImage";
 
-const Portfolio = () => {
+const projects = [
+  {
+    title: "Completed House in the Mountains",
+    category: "Residential · Kashmir",
+    description:
+      "A complete home shaped from the ground up around a steep, mountain-ready roofline.",
+    image:
+      new URL("../../assets/work-gallery/mountain-home.jpeg", import.meta.url).href,
+    alt: "A finished brick villa with a steep green roof in a mountain setting",
+  },
+  {
+    title: "A Villa in its Setting",
+    category: "Residential · Exterior design",
+    description:
+      "A steep-gabled home is set into a landscaped site, balancing a strong roofline with open green space.",
+    image: new URL("../../assets/work-gallery/house-lawn.jpeg", import.meta.url).href,
+    alt: "A rendered steep-gabled villa set within a landscaped green site",
+  },
+  {
+    title: "Pattern, Light & Welcome",
+    category: "Interior design",
+    description:
+      "A hotel lobby pairs carved feature panels, soft lighting and a warm, carefully layered palette.",
+    image: new URL("../../assets/work-gallery/interior-study.jpeg", import.meta.url).href,
+    alt: "A warm hotel lobby with carved decorative panels and layered lighting",
+  },
+  {
+    title: "Foundation in Progress",
+    category: "Structural · Site work",
+    description:
+      "Reinforcement steel is laid out across the foundation before the next stage of construction.",
+    image: new URL("../../assets/work-gallery/iron-blocks.jpeg", import.meta.url).href,
+    alt: "Reinforcement cages arranged across a building foundation",
+  },
+];
+
+function Portfolio() {
   return (
-    <div className="max-w-5xl mx-auto px-4 py-16">
-      <section className="mb-10">
-        <h2 className="text-2xl md:text-3xl font-bold text-rose-700 mb-4">About Me</h2>
-        <p className="text-gray-700 text-lg">
-          I'm a passionate civil engineer with over 7 years of experience in structural design,
-          site supervision, and project coordination. I specialize in sustainable and cost-efficient
-          solutions for residential and infrastructure projects. My work bridges the gap between 
-          creativity and precision.
-        </p>
-      </section>
-      <section className="mb-10">
-        <h2 className="text-2xl md:text-3xl font-bold text-rose-700 mb-4">Expertise</h2>
-        <ul className="list-disc pl-6 space-y-2 text-gray-700">
-          <li>Structural Design & Analysis (ETABS, STAAD.Pro)</li>
-          <li>AutoCAD Drafting & BIM Modeling</li>
-          <li>Site Supervision & Construction Management</li>
-          <li>Soil Mechanics & Foundation Engineering</li>
-          <li>Urban Drainage & Planning</li>
-        </ul>
-      </section>
-      <section>
-        <h2 className="text-2xl md:text-3xl font-bold text-rose-700 mb-4">Highlighted Projects</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-6 hover:scale-[1.03] hover:shadow-rose-200 transition-all duration-300">
-            <h3 className="text-lg font-bold text-rose-700 mb-2">Hilltop Eco Villas</h3>
-            <p className="text-gray-700 group-hover:text-gray-800 transition-colors">Led the structural design and site execution for a sustainable residential complex in hilly terrain.</p>
-          </div>
-          <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg p-6 hover:scale-[1.03] hover:shadow-rose-200 transition-all duration-300">
-            <h3 className="text-lg font-bold text-rose-700 mb-2">Smart Bridge Retrofit</h3>
-            <p className="text-gray-700 group-hover:text-gray-800 transition-colors">Managed a retrofitting project involving traffic optimization and seismic resilience upgrades.</p>
-          </div>
+    <section className="work-section">
+      <div className="section-heading-row">
+        <div>
+          <p className="section-kicker">A selection of our work</p>
+          <h2>Ideas, made real.</h2>
         </div>
-      </section>
-    </div>
+        <Link className="text-link" to="/works">
+          View all work <ArrowUpRight size={15} />
+        </Link>
+      </div>
+      <div className="project-grid">
+        {projects.map((project) => (
+          <article className="project-card" key={project.title}>
+            <div className="project-image">
+              <MediaImage src={project.image} alt={project.alt} />
+            </div>
+            <div className="project-meta">
+              <h3>{project.title}</h3>
+              <span>{project.category}</span>
+            </div>
+            <p>{project.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
   );
-};
+}
 
 export default Portfolio;

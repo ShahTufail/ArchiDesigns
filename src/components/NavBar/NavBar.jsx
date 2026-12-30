@@ -1,105 +1,72 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Facebook, Instagram, Linkedin, Menu, X } from "lucide-react";
-import logo from "../../assets/logo_w.jpg";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { Menu, X } from "lucide-react";
+import logo from "../../assets/ad-logo-with-text.png";
 
-const NavBar = () => {
+const links = [
+  { to: "/", label: "Home", end: true },
+  { to: "/services", label: "Services" },
+  { to: "/works", label: "Selected work" },
+  { to: "/contact", label: "Contact" },
+];
+
+function NavBar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
-  
-  const facebookUrl = import.meta.env.VITE_REACT_APP_FACEBOOK_URL;
-  const instagramUrl = import.meta.env.VITE_REACT_APP_INSTAGRAM_URL;
-  const linkedinUrl = import.meta.env.VITE_REACT_APP_LINKEDIN_URL;
-  const emailAddress = import.meta.env.VITE_REACT_APP_EMAIL_ADDRESS;
-  const phoneNumber = import.meta.env.VITE_REACT_APP_PHONE_NUMBER;
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     setIsMenuOpen(false);
   }, [location]);
 
+  const getLinkClass = ({ isActive }) => (isActive ? "nav-link-active" : undefined);
+
   return (
-    <nav className={`fixed top-0 left-0 w-full z-40 bg-white/80 backdrop-blur border-b border-rose-100 transition-shadow ${isScrolled ? "shadow-lg" : ""}`}>
-      <div className="max-w-7xl mx-auto flex items-center justify-between px-4 py-2">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={logo} alt="ArchiDesigns Logo" className="h-14 w-auto rounded-md shadow" />
+    <header className="site-header">
+      <div className="header-inner">
+        <Link className="wordmark" to="/" aria-label="ArchiDesigns home">
+          <span className="wordmark-mark"><img src={logo} alt="" /></span>
+          <span className="wordmark-copy">ARCHI<span>DESIGNS</span></span>
         </Link>
+
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {links.map(({ to, label, end }) => (
+            <NavLink key={to} to={to} end={end} className={getLinkClass}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <Link className="header-cta" to="/contact">
+          Start a project <span aria-hidden="true">↗</span>
+        </Link>
+
         <button
-          className="md:hidden p-2 rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 transition"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="menu-toggle"
+          type="button"
+          onClick={() => setIsMenuOpen((open) => !open)}
           aria-expanded={isMenuOpen}
-          aria-label="Toggle menu"
+          aria-controls="mobile-navigation"
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
         >
-          {isMenuOpen ? (
-            <X size={28} />
-          ) : (
-            <Menu size={28} />
-          )}
+          {isMenuOpen ? <X size={23} /> : <Menu size={23} />}
         </button>
-        <ul className="hidden md:flex items-center gap-8">
-        {[
-            { to: "/", label: "Home" },
-            { to: "/services", label: "Services" },
-            { to: "/works", label: "Gallery" },
-            { to: "/contact", label: "Contact" }
-        ].map(({ to, label }) => (
-            <li key={label}>
-            <Link
-                to={to}
-                className="group relative text-[18px] text-rose-700 font-semibold transition-all duration-300 ease-out hover:text-rose-900"
-            >
-                {label}
-                <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-rose-700 transition-all duration-300 ease-out group-hover:w-full"></span>
-            </Link>
-            </li>
-        ))}
-        </ul>
-        <div className="hidden md:flex items-center gap-4">
-          <a href={facebookUrl} target="_blank" rel="noopener noreferrer"
-            className="text-rose-400 hover:text-rose-600 transition-colors duration-200 p-2 rounded-full bg-white shadow hover:scale-110 active:scale-95">
-            <Facebook size={24} />
-          </a>
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer"
-            className="text-rose-400 hover:text-rose-600 transition-colors duration-200 p-2 rounded-full bg-white shadow hover:scale-110 active:scale-95">
-            <Instagram size={24} />
-          </a>
-          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer"
-            className="text-rose-400 hover:text-rose-600 transition-colors duration-200 p-2 rounded-full bg-white shadow hover:scale-110 active:scale-95">
-            <Linkedin size={24} />
-          </a>
-        </div>
       </div>
-      {/* Mobile menu */}
-      <ul className={`md:hidden bg-white border-t border-rose-100 px-4 py-4 flex flex-col gap-4 transition-all duration-300 ${isMenuOpen ? "block" : "hidden"}`}>
-        <li><Link to="/" className="text-rose-700 font-semibold hover:text-rose-900 transition">Home</Link></li>
-        <li><Link to="/services" className="text-rose-700 font-semibold hover:text-rose-900 transition">Services</Link></li>
-        <li><Link to="/works" className="text-rose-700 font-semibold hover:text-rose-900 transition">Gallery</Link></li>
-        <li><Link to="/contact" className="text-rose-700 font-semibold hover:text-rose-900 transition">Contact</Link></li>
-        <div className="flex items-center gap-4 mt-2">
-          <a href={facebookUrl} target="_blank" rel="noopener noreferrer"
-            className="text-rose-400 hover:text-rose-600 transition-colors duration-200 p-2 rounded-full bg-white shadow hover:scale-110 active:scale-95">
-            <Facebook size={24} />
-          </a>
-          <a href={instagramUrl} target="_blank" rel="noopener noreferrer"
-            className="text-rose-400 hover:text-rose-600 transition-colors duration-200 p-2 rounded-full bg-white shadow hover:scale-110 active:scale-95">
-            <Instagram size={24} />
-          </a>
-          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer"
-            className="text-rose-400 hover:text-rose-600 transition-colors duration-200 p-2 rounded-full bg-white shadow hover:scale-110 active:scale-95">
-            <Linkedin size={24} />
-          </a>
-        </div>
-      </ul>
-    </nav>
+
+      <nav
+        className={`mobile-nav${isMenuOpen ? " mobile-nav-open" : ""}`}
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        aria-hidden={!isMenuOpen}
+        inert={!isMenuOpen}
+      >
+        {links.map(({ to, label, end }) => (
+          <NavLink key={to} to={to} end={end} className={getLinkClass}>
+            {label}
+          </NavLink>
+        ))}
+      </nav>
+    </header>
   );
-};
+}
 
 export default NavBar;

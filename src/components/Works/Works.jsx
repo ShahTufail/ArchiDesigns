@@ -1,56 +1,234 @@
-import React from "react";
-import { Building, Building2, Factory, School } from "lucide-react";
-import BgLogo from "../BackgroundLogo";
+import { useState } from "react";
+import { ArrowUpRight, Play } from "lucide-react";
+import { Link } from "react-router-dom";
+import MediaImage from "../MediaImage";
 
-const WorkCard = ({ icon: Icon, title, category, description, variant }) => (
-  <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg p-6 flex flex-col items-center gap-3 border border-white/30 hover:scale-[1.04] hover:shadow-rose-200 transition-all duration-300 cursor-pointer group">
-    <div className="mb-2">
-      <Icon size={48} className="text-rose-400 opacity-30 group-hover:opacity-80 transition duration-300 ease-in-out" />
-    </div>
-    <div className="text-xs font-semibold uppercase text-rose-500 mb-1 group-hover:text-rose-600 transition duration-300">{category}</div>
-    <h3 className="text-lg font-bold text-rose-700 group-hover:text-rose-900 transition duration-300">{title}</h3>
-    <p className="text-gray-700 text-center group-hover:text-gray-900 transition duration-300">{description}</p>
-  </div>
-);
+const mediaAssets = import.meta.glob("../../assets/work-gallery/*.{jpeg,mp4}", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+const videoPosters = import.meta.glob("../../assets/work-gallery/posters/*.jpeg", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
 
-const Works = () => (
-  <div className="max-w-6xl mx-auto px-4 py-16">
-    <BgLogo />
-    <h2 className="text-3xl md:text-4xl font-bold text-center text-rose-700 mt-10 mb-6">Our Portfolio</h2>
-    <p className="text-lg text-rose-500 mb-10 text-center max-w-2xl mx-auto">
-      Explore our diverse portfolio of successful projects across residential, commercial, industrial, and institutional sectors.
-    </p>
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-      <WorkCard
-        icon={Building}
-        category="Residential"
-        title="Modern Living Spaces"
-        description="Contemporary residential projects featuring innovative designs, sustainable materials, and optimal space utilization."
-        variant="residential"
-      />
-      <WorkCard
-        icon={Building2}
-        category="Commercial"
-        title="Business Complexes"
-        description="State-of-the-art commercial buildings designed for efficiency, accessibility, and modern business needs."
-        variant="commercial"
-      />
-      <WorkCard
-        icon={Factory}
-        category="Industrial"
-        title="Industrial Facilities"
-        description="Robust industrial structures engineered for functionality, safety, and seamless operational flow."
-        variant="industrial"
-      />
-      <WorkCard
-        icon={School}
-        category="Institutional"
-        title="Educational Campuses"
-        description="Purpose-built educational facilities that foster learning through thoughtful design and space planning."
-        variant="institutional"
-      />
+const galleryItems = Object.entries(mediaAssets)
+  .map(([path, src]) => {
+    const file = path.split("/").pop();
+    const type = file.endsWith(".mp4") ? "video" : "image";
+    const title = file
+      .replace(/\.[^.]+$/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const posterPath = `../../assets/work-gallery/posters/${file.replace(/\.mp4$/, "-poster.jpeg")}`;
+
+    return {
+      file,
+      src,
+      type,
+      title,
+      alt: title,
+      poster: videoPosters[posterPath],
+    };
+  })
+  .sort((left, right) => left.file.localeCompare(right.file));
+
+const expertise = [
+  "Structural design & analysis",
+  "AutoCAD drafting & BIM modeling",
+  "Site supervision & construction management",
+  "Soil mechanics & foundation engineering",
+  "Urban drainage & planning",
+];
+
+const sectors = [
+  {
+    title: "Residential",
+    description:
+      "Contemporary homes with thoughtful layouts, enduring materials and a sense of place.",
+  },
+  {
+    title: "Commercial",
+    description:
+      "Efficient, accessible spaces shaped around the people and businesses that use them.",
+  },
+  {
+    title: "Industrial",
+    description:
+      "Robust structures planned for safe, practical and seamless operations.",
+  },
+  {
+    title: "Institutional",
+    description:
+      "Purpose-built learning spaces designed to support students and communities.",
+  },
+];
+
+function GalleryVideo({ item }) {
+  const [status, setStatus] = useState("idle");
+
+  return (
+    <div className={`gallery-video-frame gallery-video-${status}`} aria-busy={status === "loading"}>
+      {status === "loading" && (
+        <span className="media-image-skeleton" aria-hidden="true" />
+      )}
+      {status === "error" && (
+        <span className="media-image-error" role="status">
+          Video unavailable
+        </span>
+      )}
+      <video
+        controls
+        playsInline
+        preload="none"
+        poster={item.poster}
+        aria-label={item.title}
+        onLoadStart={() => setStatus("loading")}
+        onWaiting={() => setStatus("loading")}
+        onCanPlay={() => setStatus("idle")}
+        onPlaying={() => setStatus("idle")}
+        onError={() => setStatus("error")}
+      >
+        <source src={item.src} type="video/mp4" />
+        Your browser does not support video playback.
+      </video>
     </div>
-  </div>
-);
+  );
+}
+
+function Works() {
+  const [galleryOpen, setGalleryOpen] = useState(false);
+
+  return (
+    <>
+      <section className="page-intro">
+        <p className="section-kicker">Selected work</p>
+        <h1>Ideas, made<br />to stand.</h1>
+        <p>
+          A closer look at our homes, interiors, structural details and work on
+          site across Kashmir.
+        </p>
+      </section>
+
+      <section className="projects-section" aria-label="Selected projects">
+        <div className="project-full-grid">
+          <article className="project-card">
+            <div className="project-image">
+              <MediaImage
+                src={new URL("../../assets/work-gallery/pop-marking.jpeg", import.meta.url).href}
+                alt="Villa design with a steep, multi-gabled roof"
+              />
+            </div>
+            <div className="project-meta">
+              <h3>It all starts with a foundation and a vision</h3>
+              <span>Residential · Kashmir</span>
+            </div>
+            <p>
+              A complete home, planned from the ground up to have its distinctive
+              roofline and mountain setting. In Sha Allah
+            </p>
+          </article>
+
+          <article className="project-card">
+            <div className="project-image">
+              <MediaImage
+                src={new URL("../../assets/work-gallery/under-construction-2.jpeg", import.meta.url).href}
+                alt="A steep-roofed home taking shape on site"
+              />
+            </div>
+            <div className="project-meta">
+              <h3>A Home Taking Shape</h3>
+              <span>Residential · On site</span>
+            </div>
+            <p>
+              Masonry and roof framing bring this steep-roofed home from its
+              foundation toward a finished place to live.
+            </p>
+          </article>
+        </div>
+
+        <section className="work-gallery" aria-labelledby="gallery-title">
+          <div className="section-heading-row">
+            <div>
+              <p className="section-kicker">From the studio and site</p>
+              <h2 id="gallery-title">A closer look.</h2>
+            </div>
+            <button
+              className="button-dark"
+              type="button"
+              aria-expanded={galleryOpen}
+              aria-controls="project-gallery"
+              onClick={() => setGalleryOpen((open) => !open)}
+            >
+              {galleryOpen ? "Hide gallery" : "Load project gallery"}
+              <ArrowUpRight size={16} />
+            </button>
+          </div>
+          {galleryOpen && (
+            <div className="work-gallery-grid" id="project-gallery">
+              {galleryItems.map((item) => (
+                <article className="gallery-item" key={item.file}>
+                  {item.type === "video" ? (
+                    <GalleryVideo item={item} />
+                  ) : (
+                    <MediaImage
+                      src={item.src}
+                      alt={item.alt}
+                      className="gallery-image-frame"
+                    />
+                  )}
+                  {item.type === "video" && (
+                    <span className="gallery-video-label"><Play size={12} /> Video</span>
+                  )}
+                  <h3>{item.title}</h3>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="practice-section" aria-labelledby="practice-title">
+          <div className="section-heading-row">
+            <div>
+              <p className="section-kicker">Areas of practice</p>
+              <h2 id="practice-title">Different needs.<br />One thoughtful approach.</h2>
+            </div>
+          </div>
+          <div className="practice-grid">
+            {sectors.map((sector, index) => (
+              <article className="practice-item" key={sector.title}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{sector.title}</h3>
+                <p>{sector.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="expertise-strip" aria-labelledby="expertise-title">
+          <div>
+            <p className="section-kicker">Our approach</p>
+            <h2 id="expertise-title">A practical eye for every detail.</h2>
+          </div>
+          <div className="expertise-list">
+            {expertise.map((item) => <span key={item}>{item}</span>)}
+          </div>
+        </section>
+      </section>
+
+      <section className="closing-cta">
+        <div>
+          <p className="section-kicker">Have something in mind?</p>
+          <h2>Let’s shape what comes next.</h2>
+        </div>
+        <Link className="button-light" to="/contact">
+          Start a conversation <ArrowUpRight size={16} />
+        </Link>
+      </section>
+    </>
+  );
+}
 
 export default Works;

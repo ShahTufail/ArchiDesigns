@@ -1,83 +1,137 @@
-import React from "react";
+import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
-import BgLogo from "../BackgroundLogo"
-import {
-  Home as HomeIcon,
-  Building,
-  Coffee,
-  Award,
-} from "lucide-react";
+import services from "../../data.json";
+import { studioAddress, studioDirectionsUrl } from "../../location";
 import Portfolio from "../Portfolio";
+import LocationMap from "../LocationMap";
 
-const Module = ({ name, role, bio, Icon }) => (
-  <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-xl p-6 flex flex-col items-center gap-3 border border-white/30 hover:scale-[1.04] hover:shadow-rose-200 transition-all duration-300 cursor-pointer group">
-    <div className="mb-2">
-      <Icon size={64} className="text-rose-400 opacity-30 group-hover:opacity-80 transition duration-300 ease-in-out" />
-    </div>
-    <h3 className="text-lg font-bold text-rose-700 group-hover:text-rose-900 transition duration-300 ease-in-out">{name}</h3>
-    <div className="text-sm font-semibold text-rose-500 mb-1 group-hover:text-rose-600 transition duration-300 ease-in-out">{role}</div>
-    <p className="text-gray-700 text-center group-hover:text-gray-900 transition duration-300 ease-in-out">{bio}</p>
-  </div>
-);
+function Home() {
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-copy">
+          <p className="eyebrow">Architecture &amp; engineering · Srinagar</p>
+          <h1>
+            A sense of <em>place.</em><br />
+            A place to belong.
+          </h1>
+          <p className="hero-intro">
+            Thoughtful architecture and enduring engineering, shaped by the
+            landscapes and lives of Jammu &amp; Kashmir.
+          </p>
+          <div className="hero-actions">
+            <Link className="button-light" to="/works">
+              Explore selected work <ArrowUpRight size={16} />
+            </Link>
+            <Link className="button-outline" to="/contact">
+              Begin a conversation
+            </Link>
+          </div>
+        </div>
+        <div className="hero-image">
+          <img
+            src={new URL("../../assets/work-gallery/bedroom-full.jpeg", import.meta.url).href}
+            alt="A mountain home with a steep pitched roof in Kashmir"
+            fetchPriority="high"
+          />
+          <div className="hero-sketch-card" aria-hidden="true">
+            <svg viewBox="0 0 120 82" fill="none">
+              <path d="M8 43 54 11l58 28-45 34L8 43Z" />
+              <path d="M8 43v18l59 17V73m0 0V48M54 11v21m0 0 58 7M17 46l37-25 46 23-33 26" />
+              <path d="m28 40 10-7v13l-10 7V40Zm47 17 12-8v12l-12 9V57ZM51 53l9-6v12l-9 6V53Z" />
+              <path d="m6 70 62 10 48-35M18 27l37-26 61 31" />
+            </svg>
+            <span><strong>House form</strong><small>Roofline study</small></span>
+          </div>
+          <div className="hero-stamp">
+            <span className="stamp-icon"><MapPin size={18} strokeWidth={1.4} /></span>
+            Srinagar, Kashmir
+          </div>
+        </div>
+        <a className="hero-caption" href="#studio">
+          Discover the studio <ArrowDown size={13} />
+        </a>
+      </section>
 
-const Home = () => (
-  <div className="relative min-h-screen max-w-7xl mx-auto px-4 py-16">
-    <section className="relative flex flex-col items-center justify-center min-h-[70vh] py-16 overflow-hidden">
-      <BgLogo />
-      <HomeIcon
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-rose-100 z-0"
-        style={{
-          opacity: 0.08,
-          width: "800px",
-          height: "900px",
-        }}
-      />
-      <div className="relative z-10 flex flex-col items-center text-center px-4 md:px-0">
-        <h1 className="text-4xl md:text-6xl font-extrabold text-rose-700 mb-4 drop-shadow-lg">
-          Building Dreams with Precision
-        </h1>
-        <p className="text-lg md:text-xl text-rose-500 mb-8 max-w-2xl">
-          We are a team of experienced civil engineers delivering quality and sustainable structures with innovation and integrity.
-        </p>
-        <Link
-          to="/contact"
-          className="inline-block bg-rose-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:bg-rose-700 focus:ring-2 focus:ring-rose-400 focus:outline-none transition"
-        >
-          Start Your Project
-        </Link>
-      </div>
-    </section>
+      <section className="intro-section" id="studio">
+        <div>
+          <p className="section-kicker">The studio</p>
+          <h2 className="intro-heading">Built with care.<br />Grounded in place.</h2>
+        </div>
+        <div className="intro-copy">
+          <p>
+            Led by Er. Tabish Geelani, ArchiDesigns brings over seven years of
+            civil-engineering experience to structural design, site
+            supervision and project coordination.
+          </p>
+          <p>
+            Based in Srinagar, we create sustainable, cost-efficient solutions
+            for residential and infrastructure projects, alongside interior
+            design, land surveying and technical drafting.
+          </p>
+          <Link className="text-link" to="/services">
+            Meet our services <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </section>
 
-    <section className="py-12">
       <Portfolio />
-    </section>
 
-    <section className="py-16 bg-rose-50 p-6">
-      <h2 className="text-3xl md:text-4xl font-bold text-center text-rose-700 mb-10">
-        Visualize your dream home
-      </h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 px-4 md:px-0">
-        <Module
-          Icon={Building}
-          name="Fusion"
-          role="Principal Architect"
-          bio="With over 15 years of experience in architectural design and project management, ArchiDesigns leads our team with expertise and innovation."
-        />
-        <Module
-          Icon={Award}
-          name="Passion"
-          role="Structural Engineer"
-          bio="Specializing in sustainable design and structural optimization, Sarah ensures our projects are both elegant and resilient."
-        />
-        <Module
-          Icon={Coffee}
-          name="Creativity"
-          role="Project Manager"
-          bio="David's attention to detail and client-focused approach helps deliver projects that exceed expectations, on time and within budget."
-        />
-      </div>
-    </section>
-  </div>
-);
+      <section className="services-section">
+        <div className="services-section-inner">
+          <div className="section-heading-row">
+            <div>
+              <p className="section-kicker">From first sketch to site</p>
+              <h2>What we do</h2>
+            </div>
+            <Link className="text-link" to="/services">
+              All services <ArrowUpRight size={15} />
+            </Link>
+          </div>
+          <div className="services-preview-grid">
+            {services.map((service, index) => (
+              <article className="service-preview" key={service.title}>
+                <span className="service-preview-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3>{service.title}</h3>
+                <p>{service.description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="location-section">
+        <div className="location-copy">
+          <p className="section-kicker">Our home base</p>
+          <h2>Made in Srinagar.<br />Made for here.</h2>
+          <p>
+            Visit us at {studioAddress}.
+          </p>
+          <a
+            className="text-link"
+            href={studioDirectionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Navigate with Google Maps <ArrowUpRight size={15} />
+          </a>
+        </div>
+        <LocationMap />
+      </section>
+
+      <section className="closing-cta">
+        <div>
+          <p className="section-kicker">Your idea, thoughtfully built</p>
+          <h2>Let’s make a place<br />you’ll always come back to.</h2>
+        </div>
+        <Link className="button-light" to="/contact">
+          Tell us about your project <ArrowUpRight size={16} />
+        </Link>
+      </section>
+    </>
+  );
+}
 
 export default Home;

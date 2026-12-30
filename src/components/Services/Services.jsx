@@ -1,55 +1,58 @@
-import React from "react";
-import { Building2, Ruler, HardHat, PenTool } from "lucide-react";
-import styles from "./Services.module.css";
-import BgLogo from "../BackgroundLogo"
+import { ArrowUpRight, Building2, Compass, House, PencilRuler } from "lucide-react";
+import { Link } from "react-router-dom";
+import services from "../../data.json";
 
+const serviceIcons = {
+  "interior-designing": Building2,
+  "structural-home-designs": House,
+  "land-surveying": Compass,
+  draftsmanship: PencilRuler,
+};
 
-const ServiceCard = ({ icon: Icon, title, description, variant }) => (
-  <div className={`${styles["service-card"]} ${styles[`service-card-${variant}`]}`}>
-    <Icon className={styles["service-icon"]} />
-    <h3 className={styles["service-title"]}>{title}</h3>
-    <p className={styles["service-description"]}>{description}</p>
-  </div>
-);
+function Services() {
+  return (
+    <>
+      <section className="page-intro">
+        <p className="section-kicker">How we can help</p>
+        <h1>Good design.<br />Sound structure.</h1>
+        <p>
+          A considered set of design and engineering services, bringing clarity
+          from the first measure to the final drawing.
+        </p>
+      </section>
 
-const Services = () => (
-  <div className={styles["services-container"]}>
-    <BgLogo />
-    <h2 className={styles["services-title"]} >Our Services</h2>
-    <p className={styles["services-description"]}>
-      We provide comprehensive architectural and engineering solutions, blending innovation with precision to create spaces that inspire and endure.
-    </p>
-    
-    <div className={styles["services-grid"]}>
-      <ServiceCard
-        icon={Building2}
-        title="Interior Design"
-        description="Transform spaces with our innovative interior design solutions. We create functional, aesthetically pleasing environments that reflect your unique style and needs."
-        variant="interior"
-      />
-      
-      <ServiceCard
-        icon={HardHat}
-        title="Structural Engineering"
-        description="Expert structural engineering services ensuring safety and stability. We handle everything from analysis and design to renovation and retrofitting."
-        variant="structural"
-      />
-      
-      <ServiceCard
-        icon={Ruler}
-        title="Draftsmanship"
-        description="Precise technical drawings and detailed documentation. Our drafting services provide clear, accurate blueprints for successful project execution."
-        variant="drafting"
-      />
-      
-      <ServiceCard
-        icon={PenTool}
-        title="Architectural Design"
-        description="Innovative architectural design solutions that combine form and function. We create sustainable, beautiful spaces that enhance lives and communities."
-        variant="design"
-      />
-    </div>
-  </div>
-);
+      <section className="service-list-section" aria-label="Our services">
+        <div className="service-list">
+          {services.map((service, index) => {
+            const Icon = serviceIcons[service.icon] || Building2;
+            return (
+              <article className="service-row" key={service.title}>
+                <span className="service-row-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h2>{service.title}</h2>
+                <p>{service.description}</p>
+                <Icon className="service-row-icon" aria-hidden="true" />
+                <span className="service-row-arrow" aria-hidden="true">
+                  <ArrowUpRight size={20} />
+                </span>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="closing-cta">
+        <div>
+          <p className="section-kicker">A good place to begin</p>
+          <h2>Tell us what you’re planning.</h2>
+        </div>
+        <Link className="button-light" to="/contact">
+          Talk with our team <ArrowUpRight size={16} />
+        </Link>
+      </section>
+    </>
+  );
+}
 
 export default Services;

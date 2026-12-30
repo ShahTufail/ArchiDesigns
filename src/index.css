@@ -2,22 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Optional: Keep only resets and scrollbar styles */
 html {
-  scrollbar-gutter: stable;
-  overflow-y: scroll;
+  min-width: 320px;
+}
+
+img {
+  max-width: 100%;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #e8e4db;
 }
+
 ::-webkit-scrollbar-thumb {
-  background: #dc2626;
-  border-radius: 4px;
+  background: #a6a197;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: #b91c1c;
+  background: #7f786d;
 }
