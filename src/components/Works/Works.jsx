@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import MediaImage from "../MediaImage";
@@ -35,6 +35,15 @@ const galleryItems = Object.entries(mediaAssets)
   })
   .sort((left, right) => left.file.localeCompare(right.file));
 
+const gallerySpans = [
+  2, 1, 1,
+  1, 1, 2,
+  1, 1, 1, 1,
+  1, 2, 1,
+  1, 1, 2,
+  1, 1, 1, 1,
+];
+
 const expertise = [
   "Structural design & analysis",
   "AutoCAD drafting & BIM modeling",
@@ -66,12 +75,57 @@ const sectors = [
   },
 ];
 
-function GalleryVideo({ item }) {
-  const [status, setStatus] = useState("idle");
+function useViewportLoad() {
+  const elementRef = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element || shouldLoad) return undefined;
+
+    if (!("IntersectionObserver" in window)) {
+      setShouldLoad(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShouldLoad(true);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return [elementRef, shouldLoad];
+}
+
+function GalleryImage({ item }) {
+  const [imageRef, shouldLoad] = useViewportLoad();
 
   return (
-    <div className={`gallery-video-frame gallery-video-${status}`} aria-busy={status === "loading"}>
-      {status === "loading" && (
+    <MediaImage
+      rootRef={imageRef}
+      src={shouldLoad ? item.src : undefined}
+      alt={item.alt}
+      className="gallery-image-frame"
+    />
+  );
+}
+
+function GalleryVideo({ item }) {
+  const [status, setStatus] = useState("idle");
+  const [videoRef, shouldLoad] = useViewportLoad();
+
+  return (
+    <div
+      ref={videoRef}
+      className={`gallery-video-frame gallery-video-${status}`}
+      aria-busy={!shouldLoad || status === "loading"}
+    >
+      {(!shouldLoad || status === "loading") && (
         <span className="media-image-skeleton" aria-hidden="true" />
       )}
       {status === "error" && (
@@ -79,27 +133,30 @@ function GalleryVideo({ item }) {
           Video unavailable
         </span>
       )}
-      <video
-        controls
-        playsInline
-        preload="none"
-        poster={item.poster}
-        aria-label={item.title}
-        onLoadStart={() => setStatus("loading")}
-        onWaiting={() => setStatus("loading")}
-        onCanPlay={() => setStatus("idle")}
-        onPlaying={() => setStatus("idle")}
-        onError={() => setStatus("error")}
-      >
-        <source src={item.src} type="video/mp4" />
-        Your browser does not support video playback.
-      </video>
+      {shouldLoad && (
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster={item.poster}
+          aria-label={item.title}
+          onLoadStart={() => setStatus("loading")}
+          onWaiting={() => setStatus("loading")}
+          onCanPlay={() => setStatus("idle")}
+          onPlaying={() => setStatus("idle")}
+          onError={() => setStatus("error")}
+        >
+          <source src={item.src} type="video/mp4" />
+          Your browser does not support video playback.
+        </video>
+      )}
     </div>
   );
 }
 
 function Works() {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryLayout, setGalleryLayout] = useState("dynamic");
 
   return (
     <>
@@ -155,29 +212,51 @@ function Works() {
               <p className="section-kicker">From the studio and site</p>
               <h2 id="gallery-title">A closer look.</h2>
             </div>
-            <button
-              className="button-dark"
-              type="button"
-              aria-expanded={galleryOpen}
-              aria-controls="project-gallery"
-              onClick={() => setGalleryOpen((open) => !open)}
-            >
-              {galleryOpen ? "Hide gallery" : "Load project gallery"}
-              <ArrowUpRight size={16} />
-            </button>
+            <div className="gallery-actions">
+              {galleryOpen && (
+                <div className="gallery-layout-toggle" role="group" aria-label="Gallery layout">
+                  <button
+                    type="button"
+                    aria-pressed={galleryLayout === "dynamic"}
+                    onClick={() => setGalleryLayout("dynamic")}
+                  >
+                    Dynamic
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={galleryLayout === "classic"}
+                    onClick={() => setGalleryLayout("classic")}
+                  >
+                    4 per row
+                  </button>
+                </div>
+              )}
+              <button
+                className="button-dark"
+                type="button"
+                aria-expanded={galleryOpen}
+                aria-controls="project-gallery"
+                onClick={() => setGalleryOpen((open) => !open)}
+              >
+                {galleryOpen ? "Hide gallery" : "Load project gallery"}
+                <ArrowUpRight size={16} />
+              </button>
+            </div>
           </div>
           {galleryOpen && (
-            <div className="work-gallery-grid" id="project-gallery">
-              {galleryItems.map((item) => (
-                <article className="gallery-item" key={item.file}>
+            <div
+              className={`work-gallery-grid work-gallery-grid--${galleryLayout}`}
+              id="project-gallery"
+            >
+              {galleryItems.map((item, index) => (
+                <article
+                  className={`gallery-item${gallerySpans[index % gallerySpans.length] === 2 ? " gallery-item--wide" : ""}`}
+                  key={item.file}
+                >
                   {item.type === "video" ? (
                     <GalleryVideo item={item} />
                   ) : (
-                    <MediaImage
-                      src={item.src}
-                      alt={item.alt}
-                      className="gallery-image-frame"
-                    />
+                    <GalleryImage item={item} />
                   )}
                   {item.type === "video" && (
                     <span className="gallery-video-label"><Play size={12} /> Video</span>

@@ -1,10 +1,18 @@
 import { useState } from "react";
 
-function MediaImage({ alt, className = "", fetchPriority, loading = "lazy", src }) {
+function MediaImage({
+  alt,
+  className = "",
+  fetchPriority,
+  loading = "lazy",
+  rootRef,
+  src,
+}) {
   const [status, setStatus] = useState("loading");
 
   return (
     <div
+      ref={rootRef}
       className={`media-image ${className} media-image-${status}`}
       aria-busy={status === "loading"}
     >
