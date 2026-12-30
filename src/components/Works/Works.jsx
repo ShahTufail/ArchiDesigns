@@ -116,19 +116,19 @@ function GalleryImage({ item }) {
 }
 
 function GalleryVideo({ item }) {
-  const [status, setStatus] = useState("idle");
+  const [hasError, setHasError] = useState(false);
   const [videoRef, shouldLoad] = useViewportLoad();
 
   return (
     <div
       ref={videoRef}
-      className={`gallery-video-frame gallery-video-${status}`}
-      aria-busy={!shouldLoad || status === "loading"}
+      className={`gallery-video-frame${hasError ? " gallery-video-error" : ""}`}
+      aria-busy={!shouldLoad}
     >
-      {(!shouldLoad || status === "loading") && (
+      {!shouldLoad && (
         <span className="media-image-skeleton" aria-hidden="true" />
       )}
-      {status === "error" && (
+      {hasError && (
         <span className="media-image-error" role="status">
           Video unavailable
         </span>
@@ -140,11 +140,7 @@ function GalleryVideo({ item }) {
           preload="none"
           poster={item.poster}
           aria-label={item.title}
-          onLoadStart={() => setStatus("loading")}
-          onWaiting={() => setStatus("loading")}
-          onCanPlay={() => setStatus("idle")}
-          onPlaying={() => setStatus("idle")}
-          onError={() => setStatus("error")}
+          onError={() => setHasError(true)}
         >
           <source src={item.src} type="video/mp4" />
           Your browser does not support video playback.
