@@ -193,7 +193,7 @@ function Contact() {
       </section>
 
       <div className="contact-map">
-        <LocationMap />
+        <LocationMap zoom={17} />
       </div>
     </>
   );

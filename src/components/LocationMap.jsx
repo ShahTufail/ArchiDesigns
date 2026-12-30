@@ -1,7 +1,7 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
-import { studioDirectionsUrl, studioMapUrl } from "../location";
+import { getStudioMapUrl, studioDirectionsUrl } from "../location";
 
-function LocationMap() {
+function LocationMap({ zoom = 15 }) {
   return (
     <div className="map-panel">
       <div className="map-label">
@@ -21,7 +21,7 @@ function LocationMap() {
       </div>
       <iframe
         title="Google Map centered on ArchiDesigns in Soura, Srinagar"
-        src={studioMapUrl}
+        src={getStudioMapUrl(zoom)}
         loading="lazy"
         referrerPolicy="no-referrer"
       />

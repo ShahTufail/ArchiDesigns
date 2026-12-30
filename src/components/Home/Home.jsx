@@ -118,7 +118,7 @@ function Home() {
             Navigate with Google Maps <ArrowUpRight size={15} />
           </a>
         </div>
-        <LocationMap />
+        <LocationMap zoom={13} />
       </section>
 
       <section className="closing-cta">
